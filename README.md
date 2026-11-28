@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Sistema de Gestão de Fazenda
 
 Sistema web de gestão de fazenda com back-end REST (Node.js + Express + PostgreSQL) e front-end (React + Vite + TypeScript).
@@ -104,3 +105,6 @@ Login retorna um JWT. O cliente armazena em `localStorage` (chave `token`) e env
 
 - `docs/fluxo.md` — diagramas de sequência (Mermaid), fluxo de autenticação e tabela de rastreabilidade vs `prompt_implementacao.md`.
 - Coleção de testes manuais com `curl` — veja `docs/fluxo.md` ou o arquivo de testes.
+=======
+Membros do Grupo: Vinícius Kondo, Nicolas Tiradentes, João Gabriel e Lucas Lali
+>>>>>>> e7b59860467b0e32d229b65ef015fa0d6b06242d
