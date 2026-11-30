@@ -48,6 +48,9 @@ export class AuthService {
       throw new Error('Erro ao buscar usuário após cadastro');
     }
 
+    const fazendaId = await this.usuarioRepo.buscarFazendaIdPorUsuario(id, dados.perfil);
+    (usuario as any).fazenda_id = fazendaId;
+
     return this.paraPublico(usuario);
   }
 
@@ -78,11 +81,14 @@ export class AuthService {
       throw erro;
     }
 
+    const fazendaId = await this.usuarioRepo.buscarFazendaIdPorUsuario(usuario.id, usuario.perfil);
+    (usuario as any).fazenda_id = fazendaId;
+
     const payload: TokenPayload = {
       sub: usuario.id,
       email: usuario.email,
       perfil: usuario.perfil,
-      fazenda_id: usuario.fazenda_id,
+      fazenda_id: fazendaId ?? undefined,
     };
 
     const segredo = process.env.JWT_SECRET;
@@ -104,6 +110,8 @@ export class AuthService {
   async buscarUsuarioPorId(id: number): Promise<UsuarioPublico | null> {
     const usuario = await this.usuarioRepo.buscarPorId(id);
     if (!usuario) return null;
+    const fazendaId = await this.usuarioRepo.buscarFazendaIdPorUsuario(usuario.id, usuario.perfil);
+    (usuario as any).fazenda_id = fazendaId;
     return this.paraPublico(usuario);
   }
 

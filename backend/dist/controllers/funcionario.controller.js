@@ -4,7 +4,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.FuncionarioController = void 0;
-const bcrypt_1 = __importDefault(require("bcrypt"));
+const bcryptjs_1 = __importDefault(require("bcryptjs"));
 const SALT_ROUNDS = 10;
 /**
  * Controlador de funcionários.
@@ -24,7 +24,7 @@ class FuncionarioController {
                 return;
             }
             // Gera hash da senha antes de passar ao service
-            const senhaHash = await bcrypt_1.default.hash(dados.senha, SALT_ROUNDS);
+            const senhaHash = await bcryptjs_1.default.hash(dados.senha, SALT_ROUNDS);
             const id = await this.funcionarioService.cadastrar(fazendeiroId, {
                 ...dados,
                 senha: senhaHash,
@@ -42,6 +42,10 @@ class FuncionarioController {
     /** Lista funcionários da fazenda do fazendeiro logado */
     async listar(req, res) {
         const fazendaId = Number(req.usuario?.fazenda_id);
+        if (!fazendaId) {
+            res.status(400).json({ mensagem: 'Fazenda não identificada para o usuário logado' });
+            return;
+        }
         const funcionarios = await this.funcionarioService.listarPorFazenda(fazendaId);
         res.status(200).json(funcionarios);
     }

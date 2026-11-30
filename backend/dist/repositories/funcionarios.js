@@ -13,7 +13,7 @@ class FuncionarioRepository {
      * Lista funcionários ativos vinculados à fazenda do fazendeiro logado.
      */
     async listarPorFazenda(fazendaId) {
-        const resultado = await this.pool.query(`SELECT funcionario_id, fazenda_id, usuario_id, nome, email, cargo, ativo
+        const resultado = await this.pool.query(`SELECT funcionario_id, fazenda_id, nome, email, cargo
        FROM vw_funcionarios_fazenda
        WHERE fazenda_id = $1
        ORDER BY nome`, [fazendaId]);
@@ -38,11 +38,11 @@ class FuncionarioRepository {
         return {
             funcionario_id: linha.funcionario_id,
             fazenda_id: linha.fazenda_id,
-            usuario_id: linha.usuario_id,
+            usuario_id: linha.funcionario_id,
             nome: linha.nome,
             email: linha.email,
             cargo: linha.cargo,
-            ativo: linha.ativo,
+            ativo: true,
         };
     }
 }

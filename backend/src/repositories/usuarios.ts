@@ -33,6 +33,30 @@ export class UsuarioRepository {
   }
 
   /**
+   * Resolve o fazenda_id de um usuário com base no perfil.
+   * Fazendeiros: fazenda_id vem da tabela fazendas (pelo fazendeiro_id).
+   * Funcionários: fazenda_id vem da tabela funcionarios (pelo usuario_id).
+   * Retorna null se não encontrar.
+   */
+  async buscarFazendaIdPorUsuario(id: number, perfil: string): Promise<number | null> {
+    if (perfil === 'fazendeiro') {
+      const resultado = await this.pool.query(
+        'SELECT id FROM fazendas WHERE fazendeiro_id = $1',
+        [id]
+      );
+      if (resultado.rows.length === 0) return null;
+      return Number(resultado.rows[0].id);
+    }
+
+    const resultado = await this.pool.query(
+      'SELECT fazenda_id FROM funcionarios WHERE usuario_id = $1',
+      [id]
+    );
+    if (resultado.rows.length === 0) return null;
+    return Number(resultado.rows[0].fazenda_id);
+  }
+
+  /**
    * Chama a função de banco cadastrar_usuario para criar um novo usuário.
    * Retorna o id do usuário criado.
    */

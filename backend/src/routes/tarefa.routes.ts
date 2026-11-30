@@ -15,8 +15,8 @@ export function criarRotasTarefa(
   const router = Router();
   const controller = new TarefaController(tarefaService);
 
-  router.post('/tarefas', autenticar, controller.criar.bind(controller));
-  router.get('/tarefas', autenticar, controller.listar.bind(controller));
+  router.post('/', autenticar, controller.criar.bind(controller));
+  router.get('/', autenticar, controller.listar.bind(controller));
 
   return router;
 }

@@ -12,7 +12,7 @@ const auth_1 = require("../middlewares/auth");
 function criarRotasTarefa(tarefaService) {
     const router = (0, express_1.Router)();
     const controller = new tarefa_controller_1.TarefaController(tarefaService);
-    router.post('/tarefas', auth_1.autenticar, controller.criar.bind(controller));
-    router.get('/tarefas', auth_1.autenticar, controller.listar.bind(controller));
+    router.post('/', auth_1.autenticar, controller.criar.bind(controller));
+    router.get('/', auth_1.autenticar, controller.listar.bind(controller));
     return router;
 }

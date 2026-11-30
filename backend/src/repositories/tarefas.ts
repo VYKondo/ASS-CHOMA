@@ -47,7 +47,7 @@ export class TarefaRepository {
     dados: CriarTarefaInput
   ): Promise<number> {
     const resultado = await this.pool.query(
-      `SELECT criar_tarefa($1, $2, $3, $4, $5) AS id`,
+      `SELECT criar_tarefa($1::integer, $2::varchar, $3::text, $4::date, $5::integer) AS id`,
       [
         fazendeiroId,
         dados.titulo,

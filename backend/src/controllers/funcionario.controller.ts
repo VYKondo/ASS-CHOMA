@@ -44,6 +44,10 @@ export class FuncionarioController {
   /** Lista funcionários da fazenda do fazendeiro logado */
   async listar(req: Request, res: Response): Promise<void> {
     const fazendaId = Number(req.usuario?.fazenda_id);
+    if (!fazendaId) {
+      res.status(400).json({ mensagem: 'Fazenda não identificada para o usuário logado' });
+      return;
+    }
     const funcionarios = await this.funcionarioService.listarPorFazenda(fazendaId);
     res.status(200).json(funcionarios);
   }

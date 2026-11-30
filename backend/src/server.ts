@@ -18,54 +18,64 @@ import { tratarErros } from './controllers/auth.controller';
 
 dotenv.config();
 
-const app = express();
 const porta = Number(process.env.PORT) || 3000;
 
-// CORS apenas para o frontend em http://localhost:5173
-app.use(
-  cors({
-    origin: 'http://localhost:5173',
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
-  })
-);
+function criarApp() {
+  const app = express();
 
-app.use(express.json());
+  // CORS com origem configurável via variável de ambiente
+  const origemPermitida = process.env.CORS_ORIGIN || 'http://localhost:5173';
+  app.use(
+    cors({
+      origin: origemPermitida,
+      methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization'],
+    })
+  );
 
-// Injeção de dependência: repositories
-const usuarioRepo = new UsuarioRepository(pool);
-const tarefaRepo = new TarefaRepository(pool);
-const funcionarioRepo = new FuncionarioRepository(pool);
-const notificacaoRepo = new NotificacaoRepository(pool);
+  app.use(express.json());
 
-// Injeção de dependência: services
-const authService = new AuthService(usuarioRepo);
-const tarefaService = new TarefaService(tarefaRepo);
-const funcionarioService = new FuncionarioService(funcionarioRepo);
-const notificacaoService = new NotificacaoService(notificacaoRepo);
+  // Injeção de dependência: repositories
+  const usuarioRepo = new UsuarioRepository(pool);
+  const tarefaRepo = new TarefaRepository(pool);
+  const funcionarioRepo = new FuncionarioRepository(pool);
+  const notificacaoRepo = new NotificacaoRepository(pool);
 
-// Rotas da API (prefixo /api conforme especificação)
-app.use('/api/auth', criarRotasAuth(authService));
-app.use('/api/tarefas', criarRotasTarefa(tarefaService));
-app.use('/api/funcionarios', criarRotasFuncionario(funcionarioService));
-app.use('/api/notificacoes', criarRotasNotificacao(notificacaoService));
+  // Injeção de dependência: services
+  const authService = new AuthService(usuarioRepo);
+  const tarefaService = new TarefaService(tarefaRepo);
+  const funcionarioService = new FuncionarioService(funcionarioRepo);
+  const notificacaoService = new NotificacaoService(notificacaoRepo);
 
-// Middleware de tratamento de erros (deve ser o último a ser registrado)
-app.use(tratarErros);
+  // Rotas da API (prefixo /api conforme especificação)
+  app.use('/api/auth', criarRotasAuth(authService));
+  app.use('/api/tarefas', criarRotasTarefa(tarefaService));
+  app.use('/api/funcionarios', criarRotasFuncionario(funcionarioService));
+  app.use('/api/notificacoes', criarRotasNotificacao(notificacaoService));
 
-// Inicia o servidor após testar a conexão com o banco
-async function iniciar(): Promise<void> {
-  try {
-    await testConnection();
-    app.listen(porta, () => {
-      console.log(`Servidor rodando na porta ${porta}`);
-    });
-  } catch (erro) {
-    console.error('Falha ao iniciar o servidor:', erro);
-    process.exit(1);
-  }
+  // Middleware de tratamento de erros (deve ser o último a ser registrado)
+  app.use(tratarErros);
+
+  return app;
 }
 
-iniciar();
+const app = criarApp();
 
-export { app };
+// Inicia o servidor apenas quando não estiver rodando no Vercel (serverless)
+if (process.env.VERCEL !== '1') {
+  async function iniciar(): Promise<void> {
+    try {
+      await testConnection();
+      app.listen(porta, () => {
+        console.log(`Servidor rodando na porta ${porta}`);
+      });
+    } catch (erro) {
+      console.error('Falha ao iniciar o servidor:', erro);
+      process.exit(1);
+    }
+  }
+
+  iniciar();
+}
+
+export { app, criarApp };

@@ -12,7 +12,7 @@ const auth_1 = require("../middlewares/auth");
 function criarRotasFuncionario(funcionarioService) {
     const router = (0, express_1.Router)();
     const controller = new funcionario_controller_1.FuncionarioController(funcionarioService);
-    router.post('/funcionarios', auth_1.autenticar, auth_1.exigirFazendeiro, controller.cadastrar.bind(controller));
-    router.get('/funcionarios', auth_1.autenticar, controller.listar.bind(controller));
+    router.post('/', auth_1.autenticar, auth_1.exigirFazendeiro, controller.cadastrar.bind(controller));
+    router.get('/', auth_1.autenticar, controller.listar.bind(controller));
     return router;
 }

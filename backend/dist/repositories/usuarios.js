@@ -13,7 +13,7 @@ class UsuarioRepository {
      * Busca um usuário pelo email. Retorna null se não encontrar.
      */
     async buscarPorEmail(email) {
-        const resultado = await this.pool.query('SELECT id, nome, email, senha_hash, perfil, ativo, fazenda_id, criado_em FROM usuarios WHERE email = $1', [email.toLowerCase()]);
+        const resultado = await this.pool.query('SELECT id, nome, email, senha_hash, perfil, ativo, criado_em FROM usuarios WHERE email = $1', [email.toLowerCase()]);
         if (resultado.rows.length === 0)
             return null;
         return this.mapearUsuario(resultado.rows[0]);
@@ -22,10 +22,28 @@ class UsuarioRepository {
      * Busca um usuário pelo id.
      */
     async buscarPorId(id) {
-        const resultado = await this.pool.query('SELECT id, nome, email, senha_hash, perfil, ativo, fazenda_id, criado_em FROM usuarios WHERE id = $1', [id]);
+        const resultado = await this.pool.query('SELECT id, nome, email, senha_hash, perfil, ativo, criado_em FROM usuarios WHERE id = $1', [id]);
         if (resultado.rows.length === 0)
             return null;
         return this.mapearUsuario(resultado.rows[0]);
+    }
+    /**
+     * Resolve o fazenda_id de um usuário com base no perfil.
+     * Fazendeiros: fazenda_id vem da tabela fazendas (pelo fazendeiro_id).
+     * Funcionários: fazenda_id vem da tabela funcionarios (pelo usuario_id).
+     * Retorna null se não encontrar.
+     */
+    async buscarFazendaIdPorUsuario(id, perfil) {
+        if (perfil === 'fazendeiro') {
+            const resultado = await this.pool.query('SELECT id FROM fazendas WHERE fazendeiro_id = $1', [id]);
+            if (resultado.rows.length === 0)
+                return null;
+            return Number(resultado.rows[0].id);
+        }
+        const resultado = await this.pool.query('SELECT fazenda_id FROM funcionarios WHERE usuario_id = $1', [id]);
+        if (resultado.rows.length === 0)
+            return null;
+        return Number(resultado.rows[0].fazenda_id);
     }
     /**
      * Chama a função de banco cadastrar_usuario para criar um novo usuário.
@@ -49,7 +67,6 @@ class UsuarioRepository {
             senha_hash: linha.senha_hash,
             perfil: linha.perfil,
             ativo: linha.ativo,
-            fazenda_id: linha.fazenda_id,
             criado_em: new Date(linha.criado_em),
         };
     }

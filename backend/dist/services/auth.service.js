@@ -4,7 +4,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthService = void 0;
-const bcrypt_1 = __importDefault(require("bcrypt"));
+const bcryptjs_1 = __importDefault(require("bcryptjs"));
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const SALT_ROUNDS = 10;
 const JWT_EXPIRES_IN = '8h';
@@ -30,7 +30,7 @@ class AuthService {
             throw erro;
         }
         // Gera hash da senha
-        const senhaHash = await bcrypt_1.default.hash(dados.senha, SALT_ROUNDS);
+        const senhaHash = await bcryptjs_1.default.hash(dados.senha, SALT_ROUNDS);
         // Chama a função do banco para criar o usuário
         const id = await this.usuarioRepo.cadastrar({
             ...dados,
@@ -41,6 +41,8 @@ class AuthService {
         if (!usuario) {
             throw new Error('Erro ao buscar usuário após cadastro');
         }
+        const fazendaId = await this.usuarioRepo.buscarFazendaIdPorUsuario(id, dados.perfil);
+        usuario.fazenda_id = fazendaId;
         return this.paraPublico(usuario);
     }
     /**
@@ -56,7 +58,7 @@ class AuthService {
             throw erro;
         }
         // Compara a senha informada com o hash armazenado
-        const senhaValida = await bcrypt_1.default.compare(dados.senha, usuario.senha_hash);
+        const senhaValida = await bcryptjs_1.default.compare(dados.senha, usuario.senha_hash);
         if (!senhaValida) {
             const erro = new Error('Credenciais inválidas');
             erro.codigo = 'CREDENCIAIS_INVALIDAS';
@@ -67,11 +69,13 @@ class AuthService {
             erro.codigo = 'USUARIO_INATIVO';
             throw erro;
         }
+        const fazendaId = await this.usuarioRepo.buscarFazendaIdPorUsuario(usuario.id, usuario.perfil);
+        usuario.fazenda_id = fazendaId;
         const payload = {
             sub: usuario.id,
             email: usuario.email,
             perfil: usuario.perfil,
-            fazenda_id: usuario.fazenda_id,
+            fazenda_id: fazendaId ?? undefined,
         };
         const segredo = process.env.JWT_SECRET;
         if (!segredo) {
@@ -90,6 +94,8 @@ class AuthService {
         const usuario = await this.usuarioRepo.buscarPorId(id);
         if (!usuario)
             return null;
+        const fazendaId = await this.usuarioRepo.buscarFazendaIdPorUsuario(usuario.id, usuario.perfil);
+        usuario.fazenda_id = fazendaId;
         return this.paraPublico(usuario);
     }
     paraPublico(usuario) {
