@@ -1,7 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(curl -s http://localhost:3000/api/auth/cadastro -o /dev/null -w \"%{http_code}\")"
-    ]
-  }
-}
